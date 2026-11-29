@@ -1,1 +1,37 @@
-
+# Cessna 172 (2300 lb gross weight), linear stability-derivative model.
+# Source: J. Scott & M. Selig, UIUC Applied Aerodynamics Group, "Cessna 172 -- Linear Model"
+#   (FlightGear Aircraft-uiuc/models/cessna172/linear.html, 2000), from T. Peden's
+#   FlightGear 0.7.1 c172 model; the UIUC page notes it is very similar to the Cessna 182
+#   data in Roskam, Airplane Flight Dynamics and Automatic Flight Controls, Part I (1995), pp. 480-482.
+# Converted from imperial units: 1 lb = 0.45359237 kg, 1 slug ft^2 = 1.355818 kg m^2,
+#   1 ft = 0.3048 m, 1 lbf = 4.448222 N. Angles per radian.
+# Sign convention: positive elevator = trailing edge down; positive aileron = right aileron up
+#   (so Clda < 0: positive aileron rolls left).
+name Cessna 172
+mass        1043.26   # 2300 lb
+Ixx         1285.3    # 948 slug ft^2
+Iyy         1824.9    # 1346 slug ft^2
+Izz         2666.9    # 1967 slug ft^2
+S           16.165    # 174 ft^2
+b           10.912    # 35.8 ft
+c           1.4935    # 4.9 ft
+thrust_max  1556.9    # 350 lbf (simple single max thrust)
+CL0   0.310
+CLa   5.143
+CLq   3.9
+CLde  0.430
+CD0   0.031
+K     0.054
+Cm0  -0.015
+Cma  -0.89
+Cmq  -12.4
+Cmde -1.28
+CYb  -0.31
+Clb  -0.089
+Clp  -0.47
+Clr   0.096
+Clda -0.178
+de_min_deg -23
+de_max_deg  28
+da_min_deg -15
+da_max_deg  20
