@@ -1,0 +1,39 @@
+# General Dynamics F-16 (subsonic), linear stability-derivative model.
+# Source: L. T. Nguyen et al., NASA TP-1538 (1979) wind-tunnel tables as published in
+#   Stevens, Lewis & Johnson, Aircraft Control and Simulation (Wiley), F-16 model; tables read
+#   from the open AeroBenchVVPython port (github.com/stanleybak/AeroBenchVVPython, aerobench/lowlevel).
+# Linearised here by the author of this repository over alpha = 0..10 deg, beta ~ 0, elevator ~ 0,
+#   with the centre of gravity at 0.30 cbar (reference 0.35 cbar) so the bare airframe is statically
+#   stable without the F-16's fly-by-wire system. Valid roughly for alpha < 12 deg and Mach < 0.6.
+#   Derivation of each value is listed in docs/technical_report.md, section 3.2.
+# Mass/geometry from the same model: weight 20490.4459 lb, Ixx 9496, Iyy 55814, Izz 63100 slug ft^2
+#   (Ixz = 982 slug ft^2 neglected), S = 300 ft^2, b = 30 ft, cbar = 11.32 ft.
+# Sign convention: positive elevator = trailing edge down; Clda < 0 as in the source tables.
+name F-16
+mass        9294.2
+Ixx         12874.8
+Iyy         75673.6
+Izz         85552.1
+S           27.871
+b           9.144
+c           3.4503
+thrust_max  56403     # military power, sea level, Mach 0: 12680 lbf
+CL0   0.100
+CLa   3.58
+CLq   30.0
+CLde  0.435
+CD0   0.0196
+K     0.144
+Cm0  -0.014
+Cma  -0.164
+Cmq  -5.24
+Cmde -0.544
+CYb  -1.146
+Clb  -0.115
+Clp  -0.43
+Clr   0.088
+Clda -0.1475
+de_min_deg -25
+de_max_deg  25
+da_min_deg -21.5
+da_max_deg  21.5
