@@ -50,4 +50,4 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kDeg = kPi / 180.0;
 constexpr double kG0 = 9.80665;  // standard gravity, m/s^2
 
-}  // namespace fds
+}
