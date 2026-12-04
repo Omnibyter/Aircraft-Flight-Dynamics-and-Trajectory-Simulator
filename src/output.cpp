@@ -27,7 +27,7 @@ std::string fmt(double v) {
     std::snprintf(buf, sizeof buf, "%g", std::abs(v) < 1e-12 ? 0.0 : v);
     return buf;
 }
-}  // namespace
+}
 
 void write_csv(const std::string& path, const std::vector<Sample>& run) {
     auto f = open_out(path);
