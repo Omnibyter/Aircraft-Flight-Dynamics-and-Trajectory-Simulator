@@ -25,4 +25,4 @@ struct AirData {
 // Airspeed, angle of attack and sideslip from body-axis air-relative velocity.
 AirData air_data(Vec3 v_body);
 
-}  // namespace fds
+}
