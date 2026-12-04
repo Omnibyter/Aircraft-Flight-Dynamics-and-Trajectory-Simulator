@@ -27,4 +27,4 @@ Vector<N> rk4_step(F&& f, double t, const Vector<N>& x, double dt) {
     return r;
 }
 
-}  // namespace fds
+}
