@@ -43,7 +43,7 @@ Controls autopilot(const Aircraft& ac, const State& x, const SimConfig& cfg) {
     return u;
 }
 
-}  // namespace
+}
 
 std::vector<Sample> simulate(const Aircraft& ac, const SimConfig& cfg) {
     if (cfg.dt <= 0 || cfg.t_end <= 0) throw std::runtime_error("dt and t_end must be positive");
