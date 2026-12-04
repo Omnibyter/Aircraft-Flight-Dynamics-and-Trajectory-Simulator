@@ -37,16 +37,16 @@ This produces `build/flightsim` (the simulator) and `build/vv_tests` (the V&V su
 
 ```bash
 # Straight and level, trimmed Cessna 172 at 5000 ft and 55 m/s
-./build/flightsim --aircraft data/cessna172.txt --alt 1524 --speed 55 --time 60
+.\build\Release\flightsim.exe --aircraft data\cessna172.txt --alt 1524 --speed 55 --time 60
 
 # Phugoid: start 3 m/s faster than trim with the controls fixed
-./build/flightsim --aircraft data/cessna172.txt --alt 1524 --speed 55 --dv 3 --time 300
+.\build\Release\flightsim.exe --aircraft data\cessna172.txt --alt 1524 --speed 55 --dv 3 --time 300
 
 # Roll response to a 2 deg aileron step at t = 1 s
-./build/flightsim --aircraft data/cessna172.txt --aileron -2 --time 10
+.\build\Release\flightsim.exe --aircraft data\cessna172.txt --aileron -2 --time 10
 
 # F-16 level 60 deg bank turn, autopilot holding bank, altitude and speed
-./build/flightsim --aircraft data/f16.txt --alt 3000 --speed 150 --bank 60 --time 60 --out out/f16_turn
+.\build\Release\flightsim.exe --aircraft data\f16.txt --alt 3000 --speed 150 --bank 60 --time 60 --out out/f16_turn
 ```
 
 | Option | Meaning | Default |
@@ -124,7 +124,3 @@ The loader rejects unknown keys and reports missing required ones.
 Flat, non-rotating earth; constant mass; principal-axis inertia (products of inertia neglected); linear
 aerodynamics (no stall, no Mach effects, no alpha-dot terms); thrust along the body x axis and proportional to air
 density; coordinated (zero-sideslip) yaw. See section 6 of the technical report for what each one means for results.
-
-## License
-
-No license has been chosen yet.
