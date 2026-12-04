@@ -18,4 +18,4 @@ Trim trim_level(const Aircraft& ac, double h, double V, double phi = 0.0);
 // State vector that starts the aircraft exactly at a trim point.
 State trim_state(const Trim& t, double V, double h, double psi = 0.0);
 
-}  // namespace fds
+}
