@@ -329,7 +329,7 @@ void test5_f16_turn() {
     }
 }
 
-}  // namespace
+}
 
 int main(int argc, char** argv) {
     if (argc > 1) {
