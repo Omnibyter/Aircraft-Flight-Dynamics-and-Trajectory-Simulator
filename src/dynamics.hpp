@@ -42,4 +42,4 @@ Outputs evaluate(const Aircraft& ac, const State& x, const Controls& u);
 // dx/dt for state x with controls u held constant.
 State derivatives(const Aircraft& ac, const State& x, const Controls& u);
 
-}  // namespace fds
+}
