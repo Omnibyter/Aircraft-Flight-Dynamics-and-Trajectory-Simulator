@@ -27,4 +27,4 @@ struct Aircraft {
 // Throws std::runtime_error on a missing file, an unknown key or a missing required key.
 Aircraft load_aircraft(const std::string& path);
 
-}  // namespace fds
+}
