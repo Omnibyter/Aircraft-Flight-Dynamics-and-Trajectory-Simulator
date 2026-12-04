@@ -24,4 +24,4 @@ void write_svg_plot(const std::string& path, const std::string& title, const std
 // Writes <prefix>_altitude.svg, _airspeed.svg, _attitude.svg and _groundtrack.svg.
 void write_standard_plots(const std::string& prefix, const std::string& name, const std::vector<Sample>& run);
 
-}  // namespace fds
+}
