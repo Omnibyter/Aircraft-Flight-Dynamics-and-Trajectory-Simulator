@@ -16,4 +16,4 @@ constexpr double kRho0 = 1.225;  // sea-level density, kg/m^3
 // Valid from -1000 m to 47000 m; altitude is clamped to that range.
 AtmosphereState isa(double h);
 
-}  // namespace fds
+}
