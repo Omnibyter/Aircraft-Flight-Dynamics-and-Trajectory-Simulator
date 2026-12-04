@@ -75,4 +75,4 @@ std::vector<Sample> simulate(const Aircraft& ac, const SimConfig& cfg) {
     return out;
 }
 
-}  // namespace fds
+}
