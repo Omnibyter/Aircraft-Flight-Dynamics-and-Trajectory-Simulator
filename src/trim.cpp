@@ -50,4 +50,4 @@ State trim_state(const Trim& t, double V, double h, double psi) {
     return x;
 }
 
-}  // namespace fds
+}
