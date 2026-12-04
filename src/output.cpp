@@ -124,4 +124,4 @@ void write_standard_plots(const std::string& prefix, const std::string& name, co
     write_svg_plot(prefix + "_groundtrack.svg", name + ": ground track", "east (m)", "north (m)", e, {{"track", n}}, true);
 }
 
-}  // namespace fds
+}
