@@ -38,4 +38,4 @@ AirData air_data(Vec3 v) {
     return {V, std::atan2(v.z, v.x), std::asin(std::clamp(v.y / V, -1.0, 1.0))};
 }
 
-}  // namespace fds
+}
