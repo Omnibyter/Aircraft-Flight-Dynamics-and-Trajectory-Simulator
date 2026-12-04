@@ -33,4 +33,4 @@ struct Sample {
 // requested trim point is outside the aircraft's control limits.
 std::vector<Sample> simulate(const Aircraft& ac, const SimConfig& cfg);
 
-}  // namespace fds
+}
