@@ -55,4 +55,4 @@ Aircraft load_aircraft(const std::string& path) {
     return ac;
 }
 
-}  // namespace fds
+}
