@@ -74,4 +74,4 @@ State derivatives(const Aircraft& ac, const State& x, const Controls& u) {
     return d;
 }
 
-}  // namespace fds
+} 
