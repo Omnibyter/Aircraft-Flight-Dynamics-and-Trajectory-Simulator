@@ -15,7 +15,7 @@ struct Layer {
 };
 // USSA-1976 layers up to the stratopause.
 constexpr Layer kLayers[] = {{0, -0.0065}, {11000, 0.0}, {20000, 0.001}, {32000, 0.0028}, {47000, 0.0}};
-}  // namespace
+}
 
 AtmosphereState isa(double h) {
     h = std::clamp(h, -1000.0, 47000.0);
@@ -33,4 +33,4 @@ AtmosphereState isa(double h) {
     return {T, p, p / (kR * T), std::sqrt(kGamma * kR * T)};
 }
 
-}  // namespace fds
+}
