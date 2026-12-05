@@ -7,24 +7,20 @@ Software version: the commit this report is stored with
 
 ## Abstract
 
-This report describes a modular, deterministic C++17 simulator of aircraft flight dynamics over a flat earth. The
-model has five degrees of freedom: three translations plus roll and pitch, with yaw set by a coordinated-flight
-constraint. It uses the International Standard Atmosphere, a linear stability-derivative aerodynamic model, and
-fourth-order Runge-Kutta integration. Two aircraft are modelled from documented reference data: a Cessna 172 and an
-F-16. All 43 automated checks in the five verification and validation (V&V) test cases pass.
-The atmosphere matches the U.S. Standard Atmosphere 1976 tables to within 0.002 %. RK4 shows its theoretical
-fourth-order convergence. The rigid-body equations reproduce a closed-form ballistic trajectory to round-off, the roll-mode
-time constant to 0.1 % and the steady-turn relations to 0.001 %. Against published aircraft data, the Cessna 172 top speed
-is 6.3 % above the pilot's handbook value and the F-16 engine thrust lapse is within 2.3 % of the NASA table. Both
-differences come from the simplified thrust model.
+This report documents the development of a modular, deterministic flight dynamics simulator written in C++17 that models aircraft flying on a flat earth surface. In total, 5 degrees of freedom are modeled: 3 translations, and roll and
+pitch. Yaw is not a dynamic degree of freedom and is instead computed from the aircraft’s coordinated flight path. The simulator models the International Standard Atmosphere and uses a linear, stability-derivative-based aerodynamic model.
+Flight dynamics are integrated using fourth-order Runge-Kutta integration. In addition to the general simulator, two specific aircraft are modeled using reference data from published sources. The verification and validation of the simulator
+consists of 5 test cases with a total of 43 automated checks, which all pass. The atmosphere model agrees with the U.S. Standard Atmosphere 1976 tables to within 0.002 %. The RK4 integration shows its expected fourth-order convergence. The
+rigid-body dynamics are verified to reproduce a closed-form solution for a ballistic trajectory to within round-off error, and the roll mode is verified to have the correct time constant to within 0.1 %. Steady-turns are verified to agree
+with the closed-form solution to within 0.001 %. comparing simulated aircraft performance to published data for the two aircraft modeled, the top-end speed of the Cessna 172 is 6.3 % above the value published in the Cessna 172 Pilot’s
+Operating Handbook, and the F-16 engine thrust-lapse is within 2.3 % of the NASA-provided table of thrust vs. altitude, using a simplified thrust model.
 
 ## 1. Introduction
 
 ### 1.1 Purpose and scope
 
-The simulator is an educational tool. It is meant to show how the main parts of a flight simulation fit together:
-atmosphere, reference frames, aerodynamic loads, equations of motion and numerical integration. Each part is kept
-short enough to read and check by hand. The requirements were:
+This is an educational simulator, meaning that the fundamental parts of a flight simulator (atmosphere, reference frames, 
+forces and moments of aerodynamic influence, equations of motion, numerical integration) have been kept very short to even enable a manual verification. Requirements were:
 
 1. A modular C++ simulator with 5 degrees of freedom including pitch and roll, that outputs values and a plot.
 2. RK4 numerical integration, coordinate transformations and aerodynamic force models.
@@ -45,11 +41,9 @@ random numbers).
 | 4 | Roll | Roll-moment equation |
 | 5 | Pitch | Pitch-moment equation |
 
-Yaw is not a dynamic degree of freedom. The yaw rate is computed at each instant from the coordinated-flight
-condition, which holds sideslip at zero. Physically this is an aircraft with an ideal rudder or yaw damper that keeps
-the turn-and-slip ball centred. Heading still changes when the aircraft banks, so turning trajectories are
-reproduced. Directional (weathercock) stability, adverse yaw, the Dutch roll mode and the spiral mode are not
-modelled.
+There are no dynamics in the yaw. Instead the yaw rate is computed based on the aircraft’s coordination. Hence the aircraft models assume an ideal rudder or even a perfect yaw damper as it keeps the turn-and-slip ball in the center. However,
+the heading will change due to the banking of the aircraft. Consequently the simulator reproduces the turning trajectories of real aircraft, while there is no model for directional (weathercock) stability, adverse yaw, Dutch roll or even
+spiral mode.
 
 ## 2. Mathematical model
 
@@ -117,12 +111,10 @@ Position kinematics: (x_N, y_E, z_D)_dot = C_bn^T (u, v, w). Mass is constant an
 
 ### 2.3 Atmosphere
 
-The ISA is implemented with the U.S. Standard Atmosphere 1976 layer structure to 47 km: lapse rates of
--6.5, 0, +1.0 and +2.8 K/km with base altitudes of 0, 11, 20 and 32 km, and sea-level values T0 = 288.15 K and
-p0 = 101325 Pa. Pressure is integrated layer by layer (power law for gradient layers, exponential for isothermal
-layers), with R = 287.05287 J/(kg K) and gamma = 1.4. The input altitude is geopotential. On a flat earth the
-difference from geometric altitude is ignored in the dynamics, but it is accounted for when comparing with the
-tables in Test 1.
+For the ISA, a simple model of the U.S. Standard Atmosphere 1976 is implemented, extending up to 47 km height in 4 gradient layers and 3 isothermal layers, with the corresponding temperature decrease and increase in kelvin per km, as well as
+base altitudes in km above geopotential height. The constants for computation of pressure from height are standard gas constant R = 287.05287 J/(kg K) and adiabatic index gamma = 1.4. The input height is geopotential, and although in the
+dynamics, as in a flat earth model, the difference between geopotential and geometric altitude is ignored, this difference is, however, accounted for in Test 1, when comparing with the tables of the U.S. Standard Atmosphere 1976 for
+computation of atmosphere values.
 
 ### 2.4 Aerodynamic model
 
@@ -147,19 +139,15 @@ overestimates thrust at high speed (see Test 4d).
 
 ### 2.6 Trim
 
-Steady, level, coordinated flight at altitude h, airspeed V and bank angle phi is found by fixed-point
-iteration on alpha. Elevator is eliminated with Cm = 0. Lift plus the thrust component then balances the load
-factor n W, where n = 1 / cos(phi). Thrust balances drag: T cos(alpha) = D. For a turn, the pitch and yaw rates of
-the steady turn are included, and aileron trim cancels the Clr r term. The trim reports whether the result is
-within the throttle and control-surface limits. If it is not, the simulator refuses to start and says why.
+First we find steady, level, and coordinated flight at constant altitude h, constant airspeed V, and constant bank angle phi by using a fixed-point iteration on alpha. From the equation for lift plus thrust component in the x-direction, we
+get load factor n W = 1/cos(phi). The thrust T has to equal drag D. For a turn, we include pitch and yaw rates of steady turns in the trim equation. For trim of roll modes, aileron trim cancels term Clr r. Trimming reports whether the
+current operating point is within given limits for throtle and control surfaces. If not, the program refuses to start simulation for current input and explains failure.
 
 ### 2.7 Autopilot
 
-An optional autopilot (enabled by `--bank`) holds a bank angle, the initial altitude and the initial airspeed. Each
-loop asks for an angular acceleration with a chosen natural frequency (roll 2 rad/s, pitch 3 rad/s, damping 0.7).
-That acceleration is converted to a surface deflection using the aircraft's own inertia and control derivative, so
-the same gains work for both aircraft. Feed-forward comes from the turn trim at the current bank angle and speed.
-Altitude is held through a pitch-attitude command, and airspeed through a proportional throttle law.
+The optional autopilot (added with --bank) holds initial altitude and airspeed and keeps the bank angle chosen on the command line. The angular acceleration for the chosen natural frequency and damping factor (2.0 rad/s, 3.0 rad/s, 0.7) is
+converted to surface deflection by the inverse of the matrix of inertia for the aircraft and the control derivative, keeping the same gains for both aircraft. A feed-forward term is added for the turn trim at current bank angle and
+airspeed. Altitude is controlled by a pitch-attitude command and airspeed by a simple proportional throttle law.
 
 ### 2.8 Numerical integration
 
@@ -227,25 +215,23 @@ roughly for alpha < 12 deg and Mach < 0.6.
 | `main.cpp` | Command-line interface |
 | `tests/vv_tests.cpp` | V&V suite |
 
-The modules form a strict layering, with no module depending on one above it: atmosphere and transforms depend only
-on `math3`; dynamics depends on those plus aircraft; trim and simulator build on dynamics; output and the command
-line sit on top. Aircraft are data files, so adding one needs no recompilation. Bad input (missing keys, unknown
-keys, infeasible trim, invalid numbers on the command line) produces an error message and a non-zero exit code. The
-only external requirements are a C++17 compiler and CMake.
+In strict layers, no module depends on the module above it. Therefore “atmosphere and transforms” depends only on “math3”. “Dynamics” depends then only on “atmosphere and transforms” in addition to “math3”, whereas “trim and simulator”
+depends only on “dynamics” in addition to “math3”, and “output” and the “command line interface” sit on top on `math3`; dynamics depends on those plus aircraft; trim and simulator depend on dynamics; output depends on trim
+plus the command line. All source files are within the src/ directory. Aircraft are data files in JSON or yaml format. Thus, new aircraft can be added without any recompilation, by adding corresponding files to the appropriate sub-dirs
+within the aircraft/ directory. External requirements for build are C++17 compiler and CMake. 
 
 ## 5. Verification and validation
 
-Verification asks whether the equations are solved correctly. Validation asks whether they are the right equations
-for the real aircraft. Each test case has numeric pass/fail criteria with tolerances set before the results were
-compared. Rows marked INFO are printed for comparison only. The full output is in [vv_results.md](vv_results.md).
+Verification of the implemented mathematical functions checks if they correctly solve the equations assigned to them. Validation of the flight model equations checks if the assigned equations correctly model the real aircraft.
+for the real aircraft. Each test case was set up with numeric pass/fail criteria and associated tolerances before actual results where compared.
+compared. The INFO rows are only used for output comparison. The full output is in [vv_results.md](vv_results.md).
 All 43 checks pass.
 
 ### Test 1: ISA atmosphere (verification)
 
-Temperature, pressure and density were compared with the U.S. Standard Atmosphere 1976 tables at geometric
-altitudes of 0, 5, 11.02, 20.06 and 32.16 km. The last three are the layer bases at 11, 20 and 32 km geopotential.
-The largest errors are 0.0008 % in pressure and 0.0012 % in density, against tolerances of 0.01 % and 0.02 %. Sea
-level speed of sound is 340.294 m/s, which matches the table.
+Temperature, pressure and density are tested against the U.S. Standard Atmosphere 1976 tables at a series of geometric altitudes. For comparison with the U.S. Standard Atmosphere 1976 table the following geometric altitudes have been 
+selected: 0 km, 5 km, 11.02 km, 20.06 km and 32.16 km. Note that the last three are the layer bases at 11 km geopotential, 20 km geopotential and 32 km geopotential respectively. The biggest deviations are 0.0008 % for pressure and 0.0012 %
+for density. Given a tolerance of 0.01 %/0.02 % for the above two quantities, all of them are within the given bounds. The speed of sound at sea level is 340.294 m/s, matching the table’s value for this quantity.
 
 ### Test 2: RK4 integrator and equations of motion (verification)
 
@@ -253,18 +239,15 @@ level speed of sound is 340.294 m/s, which matches the table.
 0.0125 s. The observed order, log2(e(dt) / e(dt/2)), is 3.95 and 3.98, which is consistent with the theoretical
 value of 4.
 
-(b) Ballistic trajectory: with aerodynamics and thrust set to zero, the full 5-DOF equations (body-axis velocities,
-gravity rotated into body axes, DCM back to NED) must reproduce a vacuum parabola. A 100 m/s launch at 30 deg
-matches the closed-form downrange and altitude after 10 s to within 4e-11 m. RK4 is exact for a
-quadratic solution, so the residual is round-off, and the gravity term and frame transformations agree with each
-other.
+(b) Ballsitic trajectory: As thrust and drag are set to zero, the complete set of 5-DOF equations (velocities in bodyaxes, gravity in bodyaxes, DCM in NED-inertial-space) has to reproduce the parabolic trajectory of a projectile in vacuum.
+A 100 m/s launch at 30 deg matches the closed-form downrange and altitude curves over a 10 second time period to within 4e-11 m. RK4 is exact for a quadratic solution so the only remaining error is due to round-off. The gravity term and the 
+frame transformations agree with each other as well.
 
 ### Test 3: coordinate transformations (verification)
 
-The DCM is orthonormal and has determinant +1 to within 1e-16. It is identical to the product of three elementary
-rotations R1(phi) R2(theta) R3(psi) built independently in the test. Single-axis cases (heading 90 deg maps east to
-body x; pitch 30 deg gives a gravity body-x component of -sin(30 deg)) are exact. A round trip from NED to body and
-back has 7e-15 error. The Euler rates and the alpha and beta calculations match their formulas. The airspeed vector
+This DCM is orthonormal (it has right vectors and determinant +1) within 1e-16, identical to the product of the following three elementary rotations: rotations R1(phi) R2(theta) R3(psi) (as used in the test code) for Single-axis cases 
+(heading 90 deg maps east to body x; pitch 30 deg gives a gravity body-x component of -sin(30 deg)) are exact. A round trip from NED to body and The round trip from NED to body coordinates and back had a maximum error of 7e-15. All Euler 
+rates as well as alpha and beta are correctly calculated according to their respective formulas.
 maps to (V, 0, 0) in wind axes.
 
 ### Test 4: Cessna 172 (verification and validation)
@@ -288,12 +271,8 @@ nonlinear equations of motion.
 
 #### Phugoid
 
-The reference period comes from the eigenvalues of the model linearised by finite differences at
-trim. The state is (u, w, q, theta, h); the characteristic polynomial is computed by Faddeev-LeVerrier and solved
-by Durand-Kerner. The nonlinear simulation agrees to 1.5 %. The remaining difference comes from the finite
-amplitude and from measuring a damped period. Lanchester's classic approximation, T = pi sqrt(2) V / g, is 17 %
-shorter. That is expected because it neglects pitch dynamics and drag, so it is shown for information only. The
-short-period damping ratio from the linear model is 0.57.
+The reference period is given by the eigenvalues of the model linearized by finite differences at trim. The state is (u, w, q, theta, h); the characteristic polynomial is computed by Faddeev-LeVerrier and solved
+by Durand-Kerner. The difference to the nonlinear simulation is about 1.5 %. The remaining difference stems from the finite amplitude and from measuring a damped period. Lanchester's classic approximation, T = pi sqrt(2) V / g, is 17 % short of the true value for this classic approximation by Lanchester, which does not take into account the pitch dynamics and the drag. The short-period damping ratio from the linear model is 0.57.
 
 ![Cessna 172 phugoid](figures/t4_c172_phugoid_altitude.svg)
 
@@ -317,10 +296,9 @@ fall-off of propeller thrust with airspeed, and the 350 lbf value is a static th
 Flight condition: 3000 m, 150 m/s (Mach 0.46). The autopilot commands 60 deg of bank while holding altitude and
 speed. Results are averaged over the steady part of the turn, t = 30 to 60 s.
 
-The steady-turn relations use the wind-axis bank angle mu, which is the bank of the lift vector about the velocity
-vector. When alpha and theta are not zero, mu differs from the Euler roll angle phi. For beta = 0,
-sin(mu) cos(gamma) = sin(phi) cos(theta). Here phi = 60.25 deg and mu = 59.98 deg. Using phi directly gives an
-apparent turn-rate error of about 1 %, all of it caused by putting the wrong angle into the formulas.
+The steady-turn relations above use the wind-axis bank angle mu, which is the bank of the lift vector about the velocity vector. If alpha and theta are not zero, then mu is not equal to the Euler roll angle phi. For the case of beta = 0, 
+sin(mu) cos(gamma) = sin(phi) cos(theta). From the above plot, for phi = 60.25 deg then mu = 59.98 deg. Thus, using phi directly results in an apparent turn-rate error of about 1%, and this error results solely from using the wrong angle in 
+the steady-turn relations above.
 
 | Check | Simulated | Reference | Error | Tolerance |
 |---|---|---|---|---|
@@ -353,14 +331,11 @@ T proportional to rho assumption against the source engine table.
 
 ## 7. Conclusions
 
-All five requirements in section 1.1 are met and all 43 V&V checks pass. The verification cases agree with theory
-to round-off, or to RK4's fourth-order accuracy in the convergence test. Against published Cessna 172 and F-16 data
-the model is within a few percent, and the two largest differences trace back to the constant-thrust model
-(section 6).
+All requirements in section 1.1 have been met and all 43 V&V tests have been checked. The verification activities in the verification cases agree with the theoretical values for round-off errors or for RK4 as fourth-order Runge-Kutta 
+method in the convergence test. In comparison with the published data for Cessna 172 and F-16 the model agrees within a few percent. The two biggest deviations are caused by the constant-thrust model in section 6.
 
-Possible extensions are a sixth (yaw) degree of freedom with Cn derivatives and a rudder; a propeller thrust model
-T = eta P / V; nonlinear lookup-table aerodynamics (the F-16 tables are already referenced); and a Mach-dependent
-drag rise.
+Adding a sixth degree of freedom (yaw) to the airplane model, with appropriate Cn derivatives, and a corresponding rudder would make an interesting extension. Implementing a propeller thrust model T = eta P / V would also be very relevant. 
+Nonlinear lookup-table aerodynamics as have been published for the F-16 in section 6 could be another option, and last but not least, a Mach-dependent drag rise could also be modeled.
 
 ## References
 
