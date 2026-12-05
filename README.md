@@ -28,10 +28,10 @@ Requires CMake 3.16+ and a C++17 compiler (GCC, Clang or MSVC). No other depende
 
 ```bash
 cmake -S . -B build
-cmake --build build
+cmake --build build --config Release
 ```
 
-This produces `build/flightsim` (the simulator) and `build/vv_tests` (the V&V suite).
+This produces `build\Release\flightsim` (the simulator) and `build\Release\vv_tests` (the V&V suite).
 
 ## Usage
 
@@ -78,9 +78,9 @@ This produces `build/flightsim` (the simulator) and `build/vv_tests` (the V&V su
 ## Verification and validation
 
 ```bash
-./build/vv_tests                # prints a Markdown results table, exit code 0 if all pass
-./build/vv_tests docs/figures   # also regenerates the report figures
-ctest --test-dir build          # same suite through CTest
+.\build\Release\vv_tests.exe                # prints a Markdown results table, exit code 0 if all pass
+.\build\Release\vv_tests.exe docs\figures   # also regenerates the report figures
+ctest --test-dir build -C Release          # same suite through CTest
 ```
 
 | # | Test case | Type | Reference |
